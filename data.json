@@ -6,7 +6,8 @@
         {"value":"DİM - Mövzu Sınağı - I","label":"DİM - Mövzu Sınağı - I"},
         {"value":"SAT MS-1","label":"SAT  MS-1"},
         {"value":"TR-YÖS-1","label":"TR-YÖS-1"},
-        {"value":"TYS-1","label":"TYS-1"}
+        {"value":"TYS-1","label":"TYS-1"},
+        {"value":"Kiçik Summativ Qiymətləndirmə - II","label":"Kiçik Summativ Qiymətləndirmə - II"},
     ],
     "students":{
         "103622":{"name":"Zəhra Qarayeva","class":"4A"},
@@ -123,7 +124,6 @@
         "526721":{"name":"Ümid İsalı","class":"8A"},
         "528828":{"name":"Aida Məmmədli","class":"6B"},
         "529925":{"name":"Zeynəb Məsimli","class":"6A"},
-        "532187":{"name":"Yusuf Musayev","class":"3B"},
         "533105":{"name":"Hicran Zülfüqarlı","class":"5B"},
         "535568":{"name":"Gündüz Cahangirov","class":"9B"},
         "538275":{"name":"İlhan Altınkaya","class":"10A"},
