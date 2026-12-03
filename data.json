@@ -1,6 +1,7 @@
 {
     "stats":{"totalResults":252,"totalExams":3,"classCount":16},
     "exams":[
+        {"value":"DİM - Mövzu Sınağı - II","label":"DİM - Mövzu Sınağı - II"},
         {"value":"Kiçik Summativ Qiymətləndirmə - II","label":"Kiçik Summativ Qiymətləndirmə - II"},
         {"value":"TYS-1","label":"TYS-1"},
         {"value":"TR-YÖS-1","label":"TR-YÖS-1"},
