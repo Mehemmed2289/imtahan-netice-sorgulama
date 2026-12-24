@@ -11,10 +11,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://script.google.com">
     <link rel="dns-prefetch" href="https://script.google.com">
-    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-    <link rel="preconnect" href="https://drive.google.com">
-    <link rel="dns-prefetch" href="https://drive.google.com">
-    <link rel="dns-prefetch" href="https://docs.google.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
@@ -429,24 +425,6 @@
             box-shadow: 0 2px 0 rgba(255, 255, 255, 0.5) inset, 0 6px 28px rgba(8, 145, 178, 0.08);
         }
         [data-theme="dark"] .result-frame-wrap { background: rgba(15, 28, 32, 0.28); }
-        .result-frame-wrap { position: relative; min-height: 320px; }
-        .frame-loader {
-            position: absolute; inset: 0; z-index: 5;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-            padding: 24px; text-align: center; color: var(--text, inherit);
-            background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-        }
-        [data-theme="dark"] .frame-loader { background: rgba(15, 28, 32, 0.82); }
-        .frame-loader.hidden-loader { display: none; }
-        .frame-spinner {
-            width: 42px; height: 42px; border-radius: 50%;
-            border: 4px solid rgba(8, 145, 178, 0.2); border-top-color: #0891b2;
-            animation: frameSpin .9s linear infinite;
-        }
-        @keyframes frameSpin { to { transform: rotate(360deg); } }
-        .frame-loader-msg { font-weight: 600; font-size: 15px; }
-        .frame-loader-slow { font-size: 13px; opacity: .85; max-width: 340px; }
-        .frame-loader-slow a { color: #0891b2; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
         /* Şagird məlumat kartı — responsive */
         .student-card {
@@ -843,14 +821,6 @@
 
                         <div class="glass-card-inner">
                             <div class="result-frame-wrap">
-                                <div id="frame-loader" class="frame-loader hidden-loader">
-                                    <div class="frame-spinner"></div>
-                                    <div id="frame-loader-msg" class="frame-loader-msg">Nəticə sənədi yüklənir...</div>
-                                    <div id="frame-loader-slow" class="frame-loader-slow" hidden>
-                                        Sənəd gözləniləndən uzun çəkir. Gözləyə bilərsiniz və ya
-                                        <a onclick="downloadResult()">yeni pəncərədə açın</a>.
-                                    </div>
-                                </div>
                                 <iframe id="resultFrame" src="" allowfullscreen></iframe>
                             </div>
                         </div>
@@ -993,6 +963,7 @@
                                     <li>TR-YÖS-2 (10A sinfi (YÖS))</li>
                                     <li>SAT MS-2 (10B sinfi (SAT))</li>
                                     <li>TOEFL-1 (10B sinfi)</li>
+                                    <li>Kiçik Summativ Qiymətləndirmə - III (III-VIII siniflər)</li>
                                 </ul>
                             </div>
                         </div>
@@ -1065,7 +1036,10 @@
         }
 
         async function loadEmbeddedData() {
-            const data = {"stats":{"totalResults":0,"totalExams":0,"classCount":16},"exams":[]};
+            const data = {"stats":{"totalResults":0,"totalExams":2,"classCount":16},"exams":[
+                {"value":"Diaqnostik qiymətləndirmə","label":"Diaqnostik qiymətləndirmə"},
+                {"value":"Kiçik Summativ Qiymətləndirmə - I","label":"Kiçik Summativ Qiymətləndirmə - I"}
+            ]};
             studentData = data.students || {};
             
             // Dinamik sayğın
@@ -1332,56 +1306,15 @@
             document.querySelector('#loading-overlay .loading-text-sub').textContent = sub;
         }
 
-        let frameSlowTimer;
-        // Sənəd artıq görünən konteynerdə yüklənir; yükləmə qatı iframe-in üstündə
-        // dayanır və 12 san sonra "yeni pəncərədə aç" seçimini göstərir.
-        function showResultFrame(frame, url) {
-            const loader = document.getElementById('frame-loader');
-            const msg = document.getElementById('frame-loader-msg');
-            const slow = document.getElementById('frame-loader-slow');
-            clearTimeout(frameSlowTimer);
-            loader.classList.remove('hidden-loader');
-            slow.hidden = true;
-            msg.textContent = 'Nəticə sənədi yüklənir...';
-            frameSlowTimer = setTimeout(() => {
-                msg.textContent = 'Hələ də yüklənir...';
-                slow.hidden = false;
-            }, 12000);
-
-            const done = () => {
-                clearTimeout(frameSlowTimer);
-                loader.classList.add('hidden-loader');
-                if (window.innerWidth <= 640) scaleFrameOnMobile();
-            };
-            frame.onload = done;
-            if (frame.getAttribute('src') !== url) {
-                frame.src = url;
-            } else {
-                done();
-            }
-        }
-
-        // Apps Script cavabını gətirir: sessiya keşi + 30 san limit.
-        async function fetchResultData(id, exam) {
-            const key = 'res:' + id + '|' + exam;
-            try {
-                const cached = sessionStorage.getItem(key);
-                if (cached) return JSON.parse(cached);
-            } catch (e) {}
-
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 30000);
-            try {
-                const r = await fetch(RESULT_SCRIPT_URL + "?id=" + encodeURIComponent(id) + "&exam=" + encodeURIComponent(exam), { signal: ctrl.signal });
-                if (!r.ok) throw new Error(`Sorğu xətası: ${r.status}`);
-                const d = await r.json();
-                if (d && d.status === 'found' && d.preview) {
-                    try { sessionStorage.setItem(key, JSON.stringify(d)); } catch (e) {}
-                }
-                return d;
-            } finally {
-                clearTimeout(timer);
-            }
+        function waitForResultFrame(frame, previewUrl) {
+            return new Promise((resolve, reject) => {
+                frame.onload = () => {
+                    if (window.innerWidth <= 640) scaleFrameOnMobile();
+                    resolve();
+                };
+                frame.onerror = () => reject(new Error('Nəticə sənədi yüklənmədi.'));
+                frame.src = previewUrl;
+            });
         }
 
         /* ================= MOBİL İFRAME MİQYASI ================= */
@@ -1391,7 +1324,6 @@
             if (!frame || !wrap) return;
 
             const containerWidth = wrap.clientWidth;
-            if (!containerWidth) return; // konteyner hələ gizlidirsə scale(0) olmasın
             const A4_WIDTH = 794;
             const A4_HEIGHT = 1123;
             const scale = containerWidth / A4_WIDTH;
@@ -1484,7 +1416,9 @@
             }, 10000);
 
             try {
-                const data = await fetchResultData(idValue, examValue);
+                const response = await fetch(RESULT_SCRIPT_URL + "?id=" + encodeURIComponent(idValue) + "&exam=" + encodeURIComponent(examValue));
+                if (!response.ok) throw new Error(`Sorğu xətası: ${response.status}`);
+                const data = await response.json();
 
                 // İstifadəçi yeni sorğu göndəribsə, köhnə cavabı nəzərə alma.
                 if (requestId !== activeSearchRequest) return;
@@ -1501,6 +1435,17 @@
                 if (data.status === "found" && data.preview) {
                     lastPreviewUrl = data.preview;
                     const frame = document.getElementById("resultFrame");
+                    const prevSrc = frame.getAttribute("src");
+
+                    if (prevSrc !== data.preview) {
+                        // 6 saniyəlik süni vaxt limiti əvvəllər yükləmə ekranını
+                        // sənəd görünməzdən əvvəl bağlayırdı. İndi iframe həqiqətən
+                        // yüklənənə qədər gözlənilir.
+                        await waitForResultFrame(frame, data.preview);
+                        if (requestId !== activeSearchRequest) return;
+                    } else if (window.innerWidth <= 640) {
+                        scaleFrameOnMobile();
+                    }
 
                     clearTimeout(longWaitNotice);
                     stopLoading();
@@ -1511,11 +1456,7 @@
                     document.getElementById("rsi-id").textContent = idValue;
                     document.getElementById("rsi-exam").textContent = examText;
 
-                    // Əvvəl kartı göstəririk, sonra sənədi yükləyirik: istifadəçi boş ekran
-                    // əvəzinə dərhal kartı və yükləmə göstəricisini görür.
                     resultContainer.classList.add("visible");
-                    showResultFrame(frame, data.preview);
-                    if (window.innerWidth <= 640) requestAnimationFrame(scaleFrameOnMobile);
                     resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
                     fetchStats();
@@ -1530,9 +1471,7 @@
                 if (requestId !== activeSearchRequest) return;
                 stopLoading();
                 console.error("Fetch xətası:", error);
-                showNotification(error.name === 'AbortError'
-                    ? "Server gec cavab verdi. Zəhmət olmasa bir az sonra yenidən cəhd edin."
-                    : "Sistem xətası baş verdi.", "error");
+                showNotification("Sistem xətası baş verdi.", "error");
             } finally {
                 if (requestId === activeSearchRequest) {
                     searchButton.disabled = false;
@@ -1547,9 +1486,6 @@
 
             resultContainer.classList.remove("visible");
             setTimeout(() => {
-                resultFrame.onload = null;
-                clearTimeout(frameSlowTimer);
-                document.getElementById("frame-loader").classList.add("hidden-loader");
                 resultFrame.src = "";
                 lastPreviewUrl = "";
                 document.getElementById("rsi-name").textContent = "";
@@ -1614,7 +1550,8 @@
             subText.textContent = 'Xoş gəlmisiniz!';
             startLoading();
 
-            await Promise.all([loadExternalData(), new Promise(r => setTimeout(r, 1200))]);
+            await loadExternalData();
+            await new Promise(r => setTimeout(r, 3000));
 
             stopLoading();
             mainText.innerHTML = origMain;
@@ -1638,7 +1575,7 @@
             setInterval(updateClock, 1000);
 
             setTimeout(() => {
-                showNotification("DİM - Mövzu Sınağı - II imtahanının nəticələri elan edilmişdir", 'announcement');
+                showNotification("Kiçik Summativ Qiymətləndirmə - III imtahanının nəticələri elan edilmişdir", 'announcement');
             }, 800);
 
             document.addEventListener('keypress', function (e) {

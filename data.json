@@ -1,10 +1,14 @@
 {
     "stats": {
-        "totalResults": 252,
-        "totalExams": 11,
+        "totalResults": 254,
+        "totalExams": 12,
         "classCount": 16
     },
     "exams": [
+        {
+            "value": "Kiçik Summativ Qiymətləndirmə - III",
+            "label": "Kiçik Summativ Qiymətləndirmə - III"
+        },
         {
             "value": "TOEFL-1",
             "label": "TOEFL-1"
