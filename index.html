@@ -334,6 +334,39 @@
             border-color: var(--brand-600);
         }
         .control-group select option { background: #00525d !important; color: #ffffff !important; }
+        .exam-select-native { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+        .exam-picker { position: relative; }
+        .exam-trigger {
+            width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid rgba(0, 82, 93, .35);
+            border-radius: var(--r-sm); background: linear-gradient(135deg, #006570, #00525d); color: #fff;
+            cursor: pointer; font: 500 14px 'Poppins', sans-serif; text-align: left; display: flex; align-items: center; position: relative;
+            box-shadow: 0 3px 10px rgba(0, 34, 41, .16); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+        }
+        .exam-trigger .exam-trigger-icon { color: #a5f3fc; font-size: 16px; margin-right: 10px; }
+        .exam-trigger::after { content: ''; width: 8px; height: 8px; margin: -4px 4px 0 auto; border: solid currentColor; border-width: 0 2px 2px 0; color: #d5f7fa; transform: rotate(45deg); transition: transform .2s ease; }
+        .exam-picker.open .exam-trigger { border-color: #a5f3fc; box-shadow: 0 0 0 3px rgba(165, 243, 252, .2), 0 6px 16px rgba(0, 34, 41, .22); background: #00525d; }
+        .exam-picker.open .exam-trigger::after { transform: rotate(225deg); }
+        .exam-menu {
+            position: absolute; top: calc(100% + 7px); left: 0; right: 0; z-index: 50; margin: 0; padding: 6px;
+            list-style: none; border: 1px solid rgba(165, 243, 252, .34); border-radius: var(--r-sm); background: #004852;
+            box-shadow: 0 15px 32px rgba(0, 20, 24, .42); opacity: 0; visibility: hidden; transform: translateY(-6px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+        }
+        .exam-picker.open .exam-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .exam-option { width: 100%; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; color: #e9feff; cursor: pointer; text-align: left; font: 500 13px/1.35 'Poppins', sans-serif; display: flex; gap: 10px; align-items: center; }
+        .exam-option i { width: 16px; color: #8de7ee; }
+        .exam-option:hover, .exam-option:focus-visible { outline: none; background: #006773; color: #fff; }
+        .exam-option.selected { background: #007985; color: #fff; font-weight: 700; }
+        .exam-option.selected i { color: #fff; }
+        [data-theme="light"] .exam-trigger { background: #fff; color: #00525d; border-color: rgba(0, 82, 93, .28); box-shadow: 0 3px 10px rgba(0, 82, 93, .10); }
+        [data-theme="light"] .exam-trigger .exam-trigger-icon, [data-theme="light"] .exam-trigger::after { color: #00525d; }
+        [data-theme="light"] .exam-picker.open .exam-trigger { background: #fff; border-color: #00525d; box-shadow: 0 0 0 3px rgba(0, 82, 93, .12), 0 6px 16px rgba(0, 82, 93, .14); }
+        [data-theme="light"] .exam-menu { background: #fff; border-color: rgba(0, 82, 93, .22); box-shadow: 0 15px 32px rgba(0, 82, 93, .18); }
+        [data-theme="light"] .exam-option { color: #00525d; }
+        [data-theme="light"] .exam-option i { color: #00757d; }
+        [data-theme="light"] .exam-option:hover, [data-theme="light"] .exam-option:focus-visible { background: #e7f4f5; color: #004550; }
+        [data-theme="light"] .exam-option.selected { background: #d4ecee; color: #004550; }
+        [data-theme="light"] .exam-option.selected i { color: #00525d; }
         .field-hint { font-size: 11px; color: var(--text-muted); }
         .checkbox-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); cursor: pointer; user-select: none; }
         .checkbox-row input { width: 16px; height: 16px; accent-color: var(--brand-600); cursor: pointer; }
@@ -419,12 +452,25 @@
         .result-header-bar .btn-outline:hover { background: rgba(255, 255, 255, 0.22); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
 
         .result-frame-wrap {
-            overflow: hidden; border-radius: var(--r-md);
+            position: relative; overflow: hidden; border-radius: var(--r-md);
             border: 1px solid var(--border-strong);
             background: rgba(255, 255, 255, 0.18);
             box-shadow: 0 2px 0 rgba(255, 255, 255, 0.5) inset, 0 6px 28px rgba(8, 145, 178, 0.08);
         }
         [data-theme="dark"] .result-frame-wrap { background: rgba(15, 28, 32, 0.28); }
+        .frame-loading {
+            position: absolute; inset: 0; z-index: 2; display: none; min-height: 360px; padding: 32px;
+            place-content: center; justify-items: center; gap: 12px; text-align: center;
+            background: rgba(0, 82, 93, .96); color: #fff;
+        }
+        .frame-loading.visible { display: grid; }
+        .frame-loading-spinner { width: 42px; height: 42px; border: 4px solid rgba(255, 255, 255, .28); border-top-color: #fff; border-radius: 50%; animation: frameSpin .85s linear infinite; }
+        .frame-loading strong { font-size: 16px; }
+        .frame-loading span { max-width: 330px; color: rgba(255, 255, 255, .82); font-size: 13px; }
+        @keyframes frameSpin { to { transform: rotate(360deg); } }
+        [data-theme="light"] .frame-loading { background: rgba(255, 255, 255, .98); color: #00525d; }
+        [data-theme="light"] .frame-loading-spinner { border-color: rgba(0, 82, 93, .18); border-top-color: #00525d; }
+        [data-theme="light"] .frame-loading span { color: #477179; }
 
         /* Şagird məlumat kartı — responsive */
         .student-card {
@@ -656,6 +702,7 @@
             .toasts { top: 70px; right: 12px; left: 12px; }
             .toast { min-width: 0; max-width: 100%; width: 100%; padding: 12px 14px; }
             .control-group input, .control-group select { font-size: 16px !important; }
+            .exam-trigger { font-size: 16px; }
             .student-card { margin: 14px 0; padding: 14px; gap: 12px; }
             .student-avatar { width: 56px; height: 56px; }
             .student-name { font-size: 17px; }
@@ -762,12 +809,13 @@
                     <form id="resultForm" class="form-grid" onsubmit="event.preventDefault(); viewResult();">
                         <div class="control-group">
                             <label for="exam">İmtahanı seçin</label>
-                            <div class="field-wrap">
-                                <i class="fa-solid fa-file-lines field-icon"></i>
-                                <select id="exam" required class="with-icon">
-                                    <option value="" disabled selected>İmtahanı seçin</option>
-                                </select>
+                            <div id="exam-picker" class="exam-picker">
+                                <button type="button" id="exam-trigger" class="exam-trigger" aria-expanded="false" aria-controls="exam-menu"><i class="fa-regular fa-file-lines exam-trigger-icon" aria-hidden="true"></i><span id="exam-trigger-label">İmtahanı seçin</span></button>
+                                <div id="exam-menu" class="exam-menu" role="listbox" aria-label="İmtahanı seçin"></div>
                             </div>
+                            <select id="exam" class="exam-select-native" aria-hidden="true" tabindex="-1">
+                                    <option value="" disabled selected>İmtahanı seçin</option>
+                            </select>
                         </div>
                         <div class="control-group">
                             <label for="id">Şagird ID nömrəsinin son 6 rəqəmi</label>
@@ -821,6 +869,11 @@
 
                         <div class="glass-card-inner">
                             <div class="result-frame-wrap">
+                                <div id="frame-loading" class="frame-loading" role="status" aria-live="polite">
+                                    <div class="frame-loading-spinner" aria-hidden="true"></div>
+                                    <strong>Nəticə hazırlanır</strong>
+                                    <span>Nəticə yüklənir.</span>
+                                </div>
                                 <iframe id="resultFrame" src="" allowfullscreen></iframe>
                             </div>
                         </div>
@@ -1008,6 +1061,76 @@
         let studentData = {};
         let statsData = { totalResults: 0, totalExams: 0, classCount: 16 };
 
+        function populateExamChoices(exams) {
+            const examSelect = document.getElementById('exam');
+            const examMenu = document.getElementById('exam-menu');
+            if (!examSelect || !examMenu || !exams) return;
+
+            examSelect.querySelectorAll('option:not([value=""])').forEach(option => option.remove());
+            examMenu.replaceChildren();
+
+            exams.forEach(exam => {
+                const option = document.createElement('option');
+                option.value = exam.value;
+                option.textContent = exam.label;
+                examSelect.appendChild(option);
+
+                const choice = document.createElement('button');
+                choice.type = 'button';
+                choice.className = 'exam-option';
+                choice.setAttribute('role', 'option');
+                choice.setAttribute('aria-selected', 'false');
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-file-lines';
+                icon.setAttribute('aria-hidden', 'true');
+                const text = document.createElement('span');
+                text.textContent = exam.label;
+                choice.append(icon, text);
+                choice.addEventListener('click', () => selectExam(exam.value, choice));
+                examMenu.appendChild(choice);
+            });
+        }
+
+        function selectExam(value, selectedChoice) {
+            const examSelect = document.getElementById('exam');
+            const examPicker = document.getElementById('exam-picker');
+            const examTrigger = document.getElementById('exam-trigger');
+            examSelect.value = value;
+            document.querySelectorAll('.exam-option').forEach(choice => {
+                const selected = choice === selectedChoice;
+                choice.classList.toggle('selected', selected);
+                choice.setAttribute('aria-selected', String(selected));
+            });
+            document.getElementById('exam-trigger-label').textContent = selectedChoice.textContent;
+            examPicker.classList.remove('open');
+            examTrigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function setupExamPicker() {
+            const examPicker = document.getElementById('exam-picker');
+            const examTrigger = document.getElementById('exam-trigger');
+            const examMenu = document.getElementById('exam-menu');
+            if (!examPicker || !examTrigger || !examMenu) return;
+
+            examTrigger.addEventListener('click', () => {
+                const isOpen = examPicker.classList.toggle('open');
+                examTrigger.setAttribute('aria-expanded', String(isOpen));
+                if (isOpen) examMenu.querySelector('.exam-option')?.focus();
+            });
+            document.addEventListener('click', event => {
+                if (!examPicker.contains(event.target)) {
+                    examPicker.classList.remove('open');
+                    examTrigger.setAttribute('aria-expanded', 'false');
+                }
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    examPicker.classList.remove('open');
+                    examTrigger.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
         async function loadExternalData() {
             try {
                 const resp = await fetch('data.json');
@@ -1020,15 +1143,7 @@
                 statsData.totalExams = data.exams ? data.exams.length : 1;
                 statsData.classCount = data.stats ? data.stats.classCount : 16;
 
-                const examSelect = document.getElementById('exam');
-                if (examSelect && data.exams) {
-                    data.exams.forEach(exam => {
-                        const opt = document.createElement('option');
-                        opt.value = exam.value;
-                        opt.textContent = exam.label;
-                        examSelect.appendChild(opt);
-                    });
-                }
+                populateExamChoices(data.exams);
             } catch (e) {
                 console.warn("JSON yüklənə bilmədi, daxili data istifadə olunur:", e);
                 await loadEmbeddedData();
@@ -1047,15 +1162,7 @@
             statsData.totalExams = data.exams ? data.exams.length : 1;
             statsData.classCount = data.stats ? data.stats.classCount : 16;
 
-            const examSelect = document.getElementById('exam');
-            if (examSelect && data.exams) {
-                data.exams.forEach(exam => {
-                    const opt = document.createElement('option');
-                    opt.value = exam.value;
-                    opt.textContent = exam.label;
-                    examSelect.appendChild(opt);
-                });
-            }
+            populateExamChoices(data.exams);
         }
 
         /* ================= PANELLƏR ================= */
@@ -1310,9 +1417,13 @@
             return new Promise((resolve, reject) => {
                 frame.onload = () => {
                     if (window.innerWidth <= 640) scaleFrameOnMobile();
+                    document.getElementById('frame-loading').classList.remove('visible');
                     resolve();
                 };
-                frame.onerror = () => reject(new Error('Nəticə sənədi yüklənmədi.'));
+                frame.onerror = () => {
+                    document.getElementById('frame-loading').classList.remove('visible');
+                    reject(new Error('Nəticə sənədi yüklənmədi.'));
+                };
                 frame.src = previewUrl;
             });
         }
@@ -1435,29 +1546,32 @@
                 if (data.status === "found" && data.preview) {
                     lastPreviewUrl = data.preview;
                     const frame = document.getElementById("resultFrame");
+                    const frameLoading = document.getElementById('frame-loading');
                     const prevSrc = frame.getAttribute("src");
 
-                    if (prevSrc !== data.preview) {
-                        // 6 saniyəlik süni vaxt limiti əvvəllər yükləmə ekranını
-                        // sənəd görünməzdən əvvəl bağlayırdı. İndi iframe həqiqətən
-                        // yüklənənə qədər gözlənilir.
-                        await waitForResultFrame(frame, data.preview);
-                        if (requestId !== activeSearchRequest) return;
-                    } else if (window.innerWidth <= 640) {
-                        scaleFrameOnMobile();
-                    }
-
-                    clearTimeout(longWaitNotice);
-                    stopLoading();
-                    showNotification(`"${student.name}" üçün "${examText}" nəticəsi uğurla tapıldı!`, "success");
-
+                    // Nəticə tapılan kimi kartı göstəririk. Xarici sənəd hələ
+                    // açılırsa, boş sahə əvəzinə kartın içində məlumat görünür.
                     document.getElementById("rsi-name").textContent = student.name;
                     document.getElementById("rsi-class").textContent = student.class;
                     document.getElementById("rsi-id").textContent = idValue;
                     document.getElementById("rsi-exam").textContent = examText;
-
                     resultContainer.classList.add("visible");
+                    frameLoading.classList.add('visible');
+                    clearTimeout(longWaitNotice);
+                    stopLoading();
                     resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                    if (prevSrc !== data.preview) {
+                        await waitForResultFrame(frame, data.preview);
+                        if (requestId !== activeSearchRequest) return;
+                    } else if (window.innerWidth <= 640) {
+                        scaleFrameOnMobile();
+                        frameLoading.classList.remove('visible');
+                    } else {
+                        frameLoading.classList.remove('visible');
+                    }
+
+                    showNotification(`"${student.name}" üçün "${examText}" nəticəsi uğurla tapıldı!`, "success");
 
                     fetchStats();
                 } else {
@@ -1470,6 +1584,7 @@
                 clearTimeout(longWaitNotice);
                 if (requestId !== activeSearchRequest) return;
                 stopLoading();
+                document.getElementById('frame-loading').classList.remove('visible');
                 console.error("Fetch xətası:", error);
                 showNotification("Sistem xətası baş verdi.", "error");
             } finally {
@@ -1487,12 +1602,18 @@
             resultContainer.classList.remove("visible");
             setTimeout(() => {
                 resultFrame.src = "";
+                document.getElementById('frame-loading').classList.remove('visible');
                 lastPreviewUrl = "";
                 document.getElementById("rsi-name").textContent = "";
                 document.getElementById("rsi-class").textContent = "";
                 document.getElementById("rsi-id").textContent = "";
                 document.getElementById("rsi-exam").textContent = "";
                 document.getElementById("resultForm").reset();
+                document.querySelectorAll('.exam-option').forEach(choice => {
+                    choice.classList.remove('selected');
+                    choice.setAttribute('aria-selected', 'false');
+                });
+                document.getElementById('exam-trigger-label').textContent = 'İmtahanı seçin';
                 showNotification("Axtarış nəticəsi gizlədildi.", "info");
             }, 300);
         }
@@ -1550,6 +1671,7 @@
             subText.textContent = 'Xoş gəlmisiniz!';
             startLoading();
 
+            setupExamPicker();
             await loadExternalData();
             await new Promise(r => setTimeout(r, 3000));
 
